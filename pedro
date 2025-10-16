@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estoque PvB - Real Time</title>
+<style>
+body { font-family: Arial, sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 0; }
+header { background-color: #4CAF50; color: white; padding: 1rem; text-align: center; }
+main { padding: 1rem; max-width: 900px; margin: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+th, td { padding: 0.75rem; text-align: center; border-bottom: 1px solid #ddd; }
+th { background-color: #333; color: white; }
+.rare { background-color: #ffeb3b; }
+.mythic { background-color: #9c27b0; color: white; }
+.godly { background-color: #ff5722; color: white; }
+.secret { background-color: #2196f3; color: white; }
+.next-refresh { margin-top: 1rem; font-size: 1.2rem; text-align: center; }
+.alert { animation: flash 1s infinite; }
+@keyframes flash { 0%,50%,100% { background-color: yellow; } 25%,75% { background-color: #f4f4f9; } }
+.prediction { font-size: 1rem; margin-top: 1rem; color: #555; }
+</style>
+</head>
+<body>
+<header>
+    <h1>Estoque PvB - Real Time</h1>
+</header>
+<main>
+    <h2>Frutas no Estoque</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Planta / Semente</th>
+                <th>Ícone</th>
+                <th>Preço (Brainrots)</th>
+                <th>Raridade</th>
+                <th>Próxima Previsão</th>
+            </tr>
+        </thead>
+        <tbody id="stock-table"></tbody>
+    </table>
+    <div class="next-refresh">
+        Próximo refresh em: <span id="refresh-timer">Calculando...</span>
+    </div>
+</main>
+<script>
+// Dados simulados (substituir por API real do tracker quando disponível)
+const fruits = [
+    { name: 'Venus Plant', icon: '🪴', price: '400-600', rarity: 'rare', next: 'Hoje 17:00 BRT' },
+    { name: 'Mango', icon: '🍍', price: '500-1000', rarity: 'mythic', next: 'Hoje 18:00 BRT' },
+    { name: 'Mr. Carrot', icon: '🥕', price: '600-1200', rarity: 'godly', next: 'Hoje 19:30 BRT' },
+    { name: 'Tomatrio', icon: '🍅', price: '800-1500', rarity: 'secret', next: 'Hoje 20:00 BRT' }
+];
+
+const tableBody = document.getElementById('stock-table');
+
+function updateStock() {
+    tableBody.innerHTML = '';
+    fruits.forEach(fruit => {
+        const row = document.createElement('tr');
+        row.className = fruit.rarity;
+        row.innerHTML = `<td>${fruit.name}</td>
+                         <td>${fruit.icon}</td>
+                         <td>${fruit.price}</td>
+                         <td>${fruit.rarity.toUpperCase()}</td>
+                         <td>${fruit.next}</td>`;
+        tableBody.appendChild(row);
+
+        // Alerta visual e sonoro para Mango
+        if(fruit.name === 'Mango') {
+            row.classList.add('alert');
+            const audio = new Audio('https://www.soundjay.com/buttons/sounds/button-3.mp3');
+            audio.play();
+        }
+    });
+}
+
+updateStock();
+
+// Timer de refresh
+const refreshTimer = document.getElementById('refresh-timer');
+function updateRefreshTimer() {
+    const now = new Date();
+    const next = new Date(now.getTime() + (5*60*1000 - (now.getTime()% (5*60*1000))));
+    const diff = next - now;
+    const minutes = Math.floor(diff / 60000);
+    const seconds = Math.floor((diff % 60000)/1000);
+    refreshTimer.textContent = ${minutes}m ${seconds}s;
+}
+setInterval(updateRefreshTimer, 1000);
+updateRefreshTimer();
+
+// Atualização do estoque a cada 1 minuto (simulação)
+setInterval(updateStock, 60000);
+</script>
+</body>
+</html>
